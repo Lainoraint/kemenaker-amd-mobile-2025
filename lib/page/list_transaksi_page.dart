@@ -60,7 +60,7 @@ class _ListtransaksiPageState extends State<ListtransaksiPage> {
                     : const Icon(Icons.receipt),
                 title: Text(data.title),
                 subtitle: Text(
-                  "Rp ${_controller.formatCurrency(data.amount)}",
+                  _controller.formatCurrency(data.amount),
                   style: const TextStyle(
                     fontWeight: FontWeight.bold,
                     fontSize: 14,
