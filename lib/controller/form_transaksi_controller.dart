@@ -22,9 +22,16 @@ class FormTransaksiController {
     return newImage;
   }
 
-  String? validateInputs(String title, String amountText) {
-    if (title.isEmpty || amountText.isEmpty) {
-      return "Judul dan nominal wajib diisi";
+  String? validateTitle(String title) {
+    if (title.isEmpty) {
+      return "Judul wajib diisi";
+    }
+    return null;
+  }
+
+  String? validateAmount(String amountText) {
+    if (amountText.isEmpty) {
+      return "Nominal wajib diisi";
     }
 
     final amount = int.tryParse(amountText);
@@ -39,6 +46,13 @@ class FormTransaksiController {
     return null;
   }
 
+  String? validateDescription(String description) {
+    if (description.isEmpty) {
+      return "Deskripsi wajib diisi";
+    }
+    return null;
+  }
+
   Future<bool> saveTransaction({
     required String title,
     required int amount,
@@ -47,6 +61,7 @@ class FormTransaksiController {
     required DateTime date,
     required String? existingId,
     required int? index,
+    required String? description,
   }) async {
     try {
       final data = TransactionModel(
@@ -56,6 +71,7 @@ class FormTransaksiController {
         isIncome: isIncome,
         imagePath: imagePath?.path,
         date: date,
+        description: description,
       );
 
       if (index == null) {

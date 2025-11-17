@@ -5,22 +5,25 @@ part 'model_transaksi.g.dart';
 @HiveType(typeId: 1)
 class TransactionModel {
   @HiveField(0)
-  String id;
+  final String id;
 
   @HiveField(1)
-  String title;
+  final String title;
 
   @HiveField(2)
-  int amount;
+  final int amount;
 
   @HiveField(3)
-  DateTime date;
+  final DateTime date;
 
   @HiveField(4)
-  bool isIncome;
+  final bool isIncome;
 
   @HiveField(5)
-  String? imagePath;
+  final String? imagePath;
+
+  @HiveField(6)
+  final String? description;
 
   TransactionModel({
     required this.id,
@@ -29,5 +32,6 @@ class TransactionModel {
     required this.date,
     required this.isIncome,
     this.imagePath,
+    this.description,
   });
 }

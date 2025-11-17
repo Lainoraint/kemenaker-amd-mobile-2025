@@ -17,10 +17,15 @@ class FormTransaksiPage extends StatefulWidget {
 class _FormTransaksiPageState extends State<FormTransaksiPage> {
   final titleC = TextEditingController();
   final amountC = TextEditingController();
+  final descriptionC = TextEditingController();
 
   late FormTransaksiController _controller;
   bool isIncome = true;
   File? selectedImage;
+
+  String? titleError;
+  String? amountError;
+  String? descriptionError;
 
   @override
   void initState() {
@@ -31,6 +36,7 @@ class _FormTransaksiPageState extends State<FormTransaksiPage> {
     if (widget.existingData != null) {
       titleC.text = widget.existingData!.title;
       amountC.text = widget.existingData!.amount.toString();
+      descriptionC.text = widget.existingData!.description ?? '';
       isIncome = widget.existingData!.isIncome;
 
       if (widget.existingData!.imagePath != null) {
@@ -43,6 +49,7 @@ class _FormTransaksiPageState extends State<FormTransaksiPage> {
   void dispose() {
     titleC.dispose();
     amountC.dispose();
+    descriptionC.dispose();
     super.dispose();
   }
 
@@ -61,25 +68,78 @@ class _FormTransaksiPageState extends State<FormTransaksiPage> {
           children: [
             TextField(
               controller: titleC,
-              decoration: const InputDecoration(
+              onChanged: (_) => setState(() => titleError = null),
+              decoration: InputDecoration(
                 labelText: "Judul",
-                border: OutlineInputBorder(),
+                border: const OutlineInputBorder(),
+                errorText: titleError,
               ),
             ),
             const SizedBox(height: 12),
             TextField(
               controller: amountC,
               keyboardType: TextInputType.number,
-              decoration: const InputDecoration(
+              onChanged: (_) => setState(() => amountError = null),
+              decoration: InputDecoration(
                 labelText: "Nominal (Rp)",
-                border: OutlineInputBorder(),
+                border: const OutlineInputBorder(),
+                errorText: amountError,
               ),
             ),
             const SizedBox(height: 12),
-            SwitchListTile(
-              title: const Text("Pemasukan?"),
-              value: isIncome,
-              onChanged: (v) => setState(() => isIncome = v),
+            TextField(
+              controller: descriptionC,
+              maxLines: 3,
+              onChanged: (_) => setState(() => descriptionError = null),
+              decoration: InputDecoration(
+                labelText: "Deskripsi",
+                border: const OutlineInputBorder(),
+                errorText: descriptionError,
+              ),
+            ),
+            const SizedBox(height: 12),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  "Tipe Transaksi",
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                ),
+                Row(
+                  children: [
+                    Expanded(
+                      child: RadioListTile<bool>(
+                        title: const Text(
+                          "Pemasukan",
+                          style: TextStyle(fontSize: 14),
+                        ),
+                        value: true,
+                        groupValue: isIncome,
+                        onChanged: (value) {
+                          if (value != null) {
+                            setState(() => isIncome = value);
+                          }
+                        },
+                      ),
+                    ),
+                    Expanded(
+                      child: RadioListTile<bool>(
+                        title: const Text(
+                          "Pengeluaran",
+                          style: TextStyle(fontSize: 14),
+                        ),
+                        value: false,
+                        groupValue: isIncome,
+                        onChanged: (value) {
+                          if (value != null) {
+                            setState(() => isIncome = value);
+                          }
+                        },
+                      ),
+                    ),
+                  ],
+                ),
+              ],
             ),
             const SizedBox(height: 12),
             Column(
@@ -141,17 +201,20 @@ class _FormTransaksiPageState extends State<FormTransaksiPage> {
   Future<void> _saveTransactionHandler() async {
     final title = titleC.text.trim();
     final amountText = amountC.text.trim();
+    final description = descriptionC.text.trim();
 
-    // Validate inputs
-    final errorMessage = _controller.validateInputs(title, amountText);
-    if (errorMessage != null) {
-      _showErrorSnackBar(errorMessage);
+    titleError = _controller.validateTitle(title);
+    amountError = _controller.validateAmount(amountText);
+    descriptionError = _controller.validateDescription(description);
+
+    setState(() {});
+
+    if (titleError != null || amountError != null || descriptionError != null) {
       return;
     }
 
     final amount = int.parse(amountText);
 
-    // Save transaction
     final success = await _controller.saveTransaction(
       title: title,
       amount: amount,
@@ -160,6 +223,7 @@ class _FormTransaksiPageState extends State<FormTransaksiPage> {
       date: widget.existingData?.date ?? DateTime.now(),
       existingId: widget.existingData?.id,
       index: widget.index,
+      description: description.isEmpty ? null : description,
     );
 
     if (success) {
